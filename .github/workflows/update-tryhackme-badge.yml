@@ -1,0 +1,30 @@
+name: Update TryHackMe Badge
+
+on:
+  schedule:
+    - cron: '0 0 * * *'   # runs once every day at midnight UTC
+  workflow_dispatch:        # lets you trigger it manually from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update-badge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch latest TryHackMe badge
+        run: |
+          mkdir -p assets
+          # NOTE: this must match your TryHackMe username exactly (case-sensitive).
+          # Verify by opening the URL below in a browser first.
+          curl -sL "https://tryhackme-badges.s3.amazonaws.com/JoshnaVardhan.png" -o assets/thm-badge.png
+
+      - name: Commit and push if the badge changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/thm-badge.png
+          git diff --staged --quiet || (git commit -m "chore: update TryHackMe badge" && git push)
